@@ -43,16 +43,22 @@ blogsRouter.delete('/:id', async (req, res) => {
     return res.status(401).json({ error: 'only creator can delete blog' })
   }
 
-  await Blog.findByIdAndRemove(req.params.id)
+  await Blog.findByIdAndDelete(req.params.id)
   res.status(204).end()
 })
 
 // UPDATE likes
 blogsRouter.put('/:id', async (req, res) => {
   const body = req.body
+  const fields = ['title', 'author', 'url', 'likes', 'user']
+  const updates = Object.fromEntries(
+    fields
+      .filter(field => body[field] !== undefined)
+      .map(field => [field, body[field]])
+  )
   const updatedBlog = await Blog.findByIdAndUpdate(
     req.params.id,
-    { likes: body.likes },
+    updates,
     { new: true, runValidators: true, context: 'query' }
   ).populate('user', { username: 1, name: 1 })
 
